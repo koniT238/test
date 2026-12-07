@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<title>サンプル問題</title>
+
+<style>
+
+body{
+    font-family: Meiryo,sans-serif;
+    margin:20px;
+}
+
+.question-block{
+    border:1px solid #ccc;
+    padding:15px;
+    margin-bottom:15px;
+    border-radius:5px;
+}
+
+.text-answer{
+    width:100%;
+    padding:10px;
+    font-size:1.1rem;
+    font-weight:bold;
+    font-family:Consolas,"Courier New",monospace;
+    resize:vertical;
+    text-transform:uppercase;
+    box-sizing:border-box;
+}
+
+.btn-check{
+    display:block;
+    width:100%;
+    padding:16px 20px;
+
+    font-size:1.2rem;
+    font-weight:bold;
+    color:#fff;
+
+    border:none;
+    border-radius:12px;
+
+    background:linear-gradient(
+        135deg,
+        #4facfe 0%,
+        #00c6fb 100%
+    );
+
+    cursor:pointer;
+
+    box-shadow:
+        0 6px 15px rgba(0,123,255,.3);
+
+    transition:all .25s ease;
+}
+
+.btn-check:hover{
+    transform:translateY(-2px);
+
+    box-shadow:
+        0 10px 20px rgba(0,123,255,.4);
+
+    background:linear-gradient(
+        135deg,
+        #43a1f5 0%,
+        #00b7ea 100%
+    );
+}
+
+.btn-check:active{
+    transform:translateY(1px);
+
+    box-shadow:
+        0 3px 8px rgba(0,123,255,.3);
+}
+
+.btn-check:focus{
+    outline:none;
+}
+
+.wrong{
+    background:#ffe5e5;
+    padding:10px;
+    margin-bottom:10px;
+    border-radius:5px;
+}
+
+.result{
+    background:#eef7ff;
+    padding:15px;
+    margin-top:20px;
+    border-radius:5px;
+}
+
+</style>
+</head>
+<body>
+
+<h1>確認テスト</h1>
+
+<div class="question-block">
+    <p><strong>問題1</strong><br>
+    IoTとは何ですか？</p>
+
+    <label><input type="radio" name="q1" value="1">AI</label><br>
+    <label><input type="radio" name="q1" value="2">IoT</label><br>
+    <label><input type="radio" name="q1" value="3">CRM</label><br>
+    <label><input type="radio" name="q1" value="4">ERP</label>
+</div>
+
+<div class="question-block">
+    <p><strong>問題2</strong><br>
+    顧客管理システムはどれですか？</p>
+
+    <label><input type="radio" name="q2" value="1">SCM</label><br>
+    <label><input type="radio" name="q2" value="2">CRM</label><br>
+    <label><input type="radio" name="q2" value="3">ERP</label><br>
+    <label><input type="radio" name="q2" value="4">SFA</label>
+</div>
+
+<div class="question-block">
+    <p><strong>問題3</strong><br>
+    顧客関係管理を表す略語を入力しなさい。</p>
+
+    <textarea
+        name="q3"
+        rows="3"
+        class="text-answer"
+        placeholder="ここに入力"></textarea>
+</div>
+
+<button id="btn-check" class="btn-check">
+答え合わせ
+</button>
+
+<div id="result-area"></div>
+
+<script>
+
+const answerData = {
+
+    q1 : {
+        correct : "2",
+        explanation :
+        "IoT(Internet of Things)はモノのインターネットです。"
+    },
+
+    q2 : {
+        correct : "2",
+        explanation :
+        "CRMは顧客関係管理システムです。"
+    },
+
+    q3 : {
+        correct : ["CRM","顧客関係管理"],
+        explanation :
+        "CRM(Customer Relationship Management)は顧客関係管理です。"
+    }
+
+};
+
+document.getElementById("btn-check")
+.addEventListener("click",function(){
+
+    let score = 0;
+    let wrongList = [];
+
+    Object.keys(answerData).forEach(questionName=>{
+
+        const data = answerData[questionName];
+
+        const radio =
+            document.querySelector(`input[name="${questionName}"]`);
+
+        const text =
+            document.querySelector(`textarea[name="${questionName}"]`);
+
+        // 記述式
+        if(text){
+
+            const userAnswer =
+                text.value.trim().toUpperCase();
+
+            const isCorrect =
+                data.correct.some(
+                    ans=>ans.toUpperCase()===userAnswer
+                );
+
+            if(isCorrect){
+
+                score++;
+
+            }else{
+
+                wrongList.push({
+                    question:"問題3",
+                    answer:data.correct[0],
+                    explanation:data.explanation
+                });
+
+            }
+
+        }
+
+        // 選択式
+        else{
+
+            const selected =
+                document.querySelector(
+                    `input[name="${questionName}"]:checked`
+                );
+
+            if(selected &&
+               selected.value===data.correct){
+
+                score++;
+
+            }else{
+
+                const correctText =
+                    document.querySelector(
+                        `input[name="${questionName}"][value="${data.correct}"]`
+                    ).parentElement.textContent;
+
+                wrongList.push({
+                    question:
+                        questionName==="q1"
+                        ? "問題1"
+                        : "問題2",
+                    answer:correctText,
+                    explanation:data.explanation
+                });
+
+            }
+
+        }
+
+    });
+
+    let html = `
+        <div class="result">
+            <h2>採点結果</h2>
+            <p><strong>3問中 ${score}問正解</strong></p>
+        </div>
+    `;
+
+    if(wrongList.length > 0){
+
+        html += "<h2>間違えた問題</h2>";
+
+        wrongList.forEach(item=>{
+
+            html += `
+                <div class="wrong">
+                    <strong>${item.question}</strong><br>
+                    正解：${item.answer}<br>
+                    解説：${item.explanation}
+                </div>
+            `;
+
+        });
+
+    }else{
+
+        html += `
+            <div class="result">
+                <h2>全問正解！</h2>
+            </div>
+        `;
+
+    }
+
+    document.getElementById("result-area")
+        .innerHTML = html;
+
+});
+
+</script>
+
+</body>
+</html>
